@@ -9,6 +9,29 @@ use std::{
 pub fn request(request: Value) -> Result<Value, String> {
     transport(request).map_err(|e| e.to_string())
 }
+// A redirected parent pipe may remain open for the entire tray session on Windows,
+// even when Command specifies null standard streams for the child.
+fn detach_stdio() {
+    use std::os::windows::io::AsRawHandle;
+    #[link(name = "kernel32")]
+    extern "system" {
+        fn SetHandleInformation(
+            handle: std::os::windows::io::RawHandle,
+            mask: u32,
+            flags: u32,
+        ) -> i32;
+    }
+    for handle in [
+        std::io::stdin().as_raw_handle(),
+        std::io::stdout().as_raw_handle(),
+        std::io::stderr().as_raw_handle(),
+    ] {
+        // Only clear HANDLE_FLAG_INHERIT on our own standard handles, without closing them.
+        unsafe {
+            SetHandleInformation(handle, 1, 0);
+        }
+    }
+}
 fn transport(request: Value) -> Result<Value, Box<dyn std::error::Error>> {
     let file = crate::paths::data_dir()?.join("session.json");
     let mut child = None;
@@ -41,6 +64,7 @@ fn transport(request: Value) -> Result<Value, Box<dyn std::error::Error>> {
         }
         if attempt == 0 {
             let path = env::current_exe()?.with_file_name("overtone-desktop.exe");
+            detach_stdio();
             child = Some(
                 Command::new(path)
                     .arg("--background")

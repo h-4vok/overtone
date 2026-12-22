@@ -32,3 +32,4 @@ The accelerated test feeds four simulated hours of synthetic data to two mixer c
 
 Install the NSIS artifact on Windows and inspect its two executables. Start the CLI from a closed desktop, query devices and verify MCP discovery. Confirm the installer and ZIP hashes against SHA256SUMS.txt. Before a release, verify the active hotkey, both device selectors, a missing title, the HUD, a mixed-source meeting and the selected screen-sharing client. Never assume screen-capture exclusion works across every recording application.
 
+With the tray closed, run `python scripts/test-cold-start.py path/to/overtone.exe` for each distribution. This checks that redirected output reaches EOF while the resident stays open. Quit the tray between runs.
