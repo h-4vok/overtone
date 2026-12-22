@@ -1,0 +1,307 @@
+main.live .scene {
+  height: 73%;
+}
+.active {
+  padding-top: 12vh;
+}
+.active time {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 4rem;
+  line-height: 1;
+  font-size: 9.75rem;
+  letter-spacing: 0.025em;
+  transform: skew(-5deg) scaleX(1.12);
+}
+.active time::before,
+.active time::after {
+  content: '';
+  width: 4rem;
+  height: 5.6rem;
+  background: linear-gradient(90deg, var(--accent), transparent);
+  clip-path: polygon(100% 0, 40% 0, 0 65%, 40% 100%, 100% 100%, 44% 96%, 10% 65%, 44% 4%);
+}
+.active time::after {
+  rotate: 180deg;
+}
+.badge {
+  position: relative;
+  isolation: isolate;
+  margin: 1vh 0;
+  width: 26rem;
+  height: 6.3vh;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  justify-content: center;
+  color: white;
+  font-size: 3.35rem;
+  letter-spacing: 0.025em;
+  text-shadow: 0 1px 3px #000;
+}
+.badge::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  transform: skew(-30deg);
+  border-color: #fa493b !important;
+  background: #460408bd !important;
+  box-shadow: 0 0 1.3rem #ff181a70 !important;
+}
+.badge i,
+.hud time i {
+  display: inline-block;
+  width: 0.69em;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #ff2820;
+  box-shadow: 0 0 0.6em red;
+  animation: blink 0.95s infinite alternate;
+}
+.paused i {
+  animation: none !important;
+  background: #ffa400 !important;
+}
+@keyframes blink {
+  to {
+    opacity: 0.55;
+  }
+}
+.active .wave {
+  height: 26vh;
+}
+.meters {
+  width: 71%;
+  display: grid;
+  gap: 1.4vh;
+  height: 10vh;
+  align-content: center;
+  font-size: 2.13rem;
+}
+.meters > div {
+  display: flex;
+  align-items: center;
+  gap: 1.3rem;
+}
+.meters [role='meter'] {
+  margin-left: auto;
+  background: #03182cd6;
+  padding: 0.54rem 1.2rem;
+  transform: skew(-29deg);
+  width: 82%;
+  border: 1px solid #00ddff;
+}
+.meters [role='meter'] > div {
+  background: #476485;
+  mask-image: repeating-linear-gradient(90deg, black 0 3%, transparent 3% 3.65%);
+}
+.meters [role='meter'] > div > div {
+  height: 1rem;
+  transition: width 0.15s;
+  background: linear-gradient(#02c2ff, #5cffff);
+  box-shadow: 0 0 0.85rem #29edff;
+}
+.meters .system [role='meter'] > div > div {
+  background: linear-gradient(#ff8c00, #ffef45);
+  box-shadow: 0 0 1rem #ff6000;
+}
+.active .fields {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: 94%;
+  margin: 2.8vh 0 0;
+  grid-auto-rows: 6.8vh;
+  max-height: 9vh;
+}
+.active .field,
+.pending .field {
+  display: flex;
+  align-items: center;
+  gap: 2.5rem;
+}
+.active .field label,
+.pending .field label {
+  max-width: 41%;
+  font-size: 2.4rem;
+}
+.active .box,
+.pending .box {
+  flex: 1;
+}
+.controls {
+  display: flex;
+  justify-content: center;
+  gap: 2.6rem;
+  align-items: center;
+}
+.active .controls {
+  position: absolute;
+  bottom: 4.4vh;
+}
+.controls button {
+  width: 17rem;
+  height: 7.5vh;
+  font-size: 2.8rem;
+}
+.controls button svg {
+  width: 0.9em;
+  height: 0.9em;
+  fill: currentColor;
+}
+.controls .shrink {
+  width: 5rem;
+  height: 6vh;
+}
+.controls .plate::before {
+  border-radius: 0.55rem;
+  transform: skew(-15deg);
+  border-width: 0.18rem;
+}
+.controls .plate.stop::before {
+  background: linear-gradient(#ff4525, #b30000 64%, #e11101);
+  box-shadow:
+    inset 0 0 1rem #ff5d00,
+    0 0 0.35rem #ff5800,
+    0 0 1.55rem #ff1500;
+}
+main.floating {
+  font-size: 4.5vw;
+  color: #fff;
+  --hud-cut: polygon(3% 0, 97% 0, 100% 25%, 97% 100%, 3% 100%, 0 75%);
+  clip-path: var(--hud-cut);
+  background: linear-gradient(120deg, #ff8400 6%, #9befff 9% 90%, #ff7900 96%);
+}
+.hud {
+  position: absolute;
+  inset: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+  background: linear-gradient(#0a3554, #001328, #0a3554);
+  clip-path: var(--hud-cut);
+}
+.hud.compact {
+  display: grid;
+  grid-template-columns: 8% 19% 21% 20% 22% 10%;
+  justify-items: center;
+}
+.hud.compact .logo {
+  font-size: 3.55vw;
+}
+.hud.compact time {
+  font-size: 4vw;
+}
+.hud.compact .wave {
+  width: 100%;
+}
+.hud.compact .controls::before,
+.hud.compact .controls::after {
+  content: none;
+}
+.hud.compact .controls {
+  gap: 2.4vw;
+}
+.hud.compact .expand {
+  margin: 0 3vw 0 0;
+}
+.hud .grip {
+  color: #88c6e6;
+  cursor: grab;
+  padding-left: 1.6vw;
+  height: 100%;
+  display: grid;
+  place-items: center;
+}
+.hud .logo {
+  font-size: 0.77em;
+  margin-right: 0.48em;
+}
+.hud .logo::after {
+  inset: auto 10% -0.15em 27%;
+}
+.hud time {
+  display: flex;
+  gap: 0.5em;
+  align-items: center;
+}
+.hud time i {
+  width: 0.58em;
+}
+.hud .wave {
+  height: 74%;
+  width: 21%;
+}
+.hud .controls {
+  gap: 2.6vw;
+}
+.hud button.plate {
+  width: 8.4vw;
+  height: 6.2vw;
+  font-size: 0.92em;
+}
+.hud button.expand {
+  margin: 0 2vw;
+  width: 6vw;
+}
+.hud .plate::before {
+  border-width: 1px;
+  transform: skew(-12deg);
+  border-radius: 3px;
+}
+.hud.expanded {
+  display: grid;
+  grid-template-columns: 7% 23% 31% 25% 11%;
+  grid-template-rows: 23% 31% 24% 22%;
+  background:
+    linear-gradient(#00172bef, transparent 40%, #00172bcc),
+    url('/night.png') center/cover;
+}
+.hud.expanded b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding-inline: 1em;
+  font-size: 0.84em;
+  text-transform: none;
+}
+.hud.expanded .wave,
+.hud.expanded .meters,
+.hud.expanded .controls {
+  grid-column: 1/-1;
+  justify-self: center;
+  width: 64%;
+}
+.hud.expanded .wave {
+  height: 100%;
+}
+.hud.expanded .meters {
+  font-size: 0.73em;
+  height: 100%;
+  gap: 0.18em;
+}
+.hud.expanded .meters [role='meter'] {
+  width: 74%;
+  padding: 0.3vw 1vw;
+}
+.hud.expanded .meters [role='meter'] > div > div {
+  height: 1.3vw;
+}
+.hud.expanded .controls button {
+  width: 11vw;
+  height: 5vw;
+}
+.hud.expanded button.expand {
+  margin: 0;
+  grid-column: 5;
+  grid-row: 1;
+  height: 4.5vw;
+}
+.floating .alert {
+  font-size: 3vw;
+  white-space: nowrap;
+  overflow: hidden;
+  max-width: 55%;
+  left: 34%;
+  justify-content: flex-start;
+}

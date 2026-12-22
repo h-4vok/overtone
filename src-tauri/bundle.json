@@ -1,0 +1,9 @@
+{
+  "bundle": {
+    "resources": {
+      "target/release/overtone.exe": "overtone.exe",
+      "../LICENSE": "LICENSE",
+      "../THIRD_PARTY.md": "THIRD_PARTY.md"
+    }
+  }
+}

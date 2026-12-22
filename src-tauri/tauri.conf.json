@@ -1,0 +1,56 @@
+{
+  "productName": "Overtone",
+  "version": "0.1.0",
+  "identifier": "io.github.h-4vok.overtone",
+  "mainBinaryName": "overtone-desktop",
+  "build": {
+    "frontendDist": "../dist",
+    "devUrl": "http://localhost:5173",
+    "beforeBuildCommand": "bun run build",
+    "beforeDevCommand": "bun run dev"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "Overtone",
+        "label": "main",
+        "width": 980,
+        "height": 640,
+        "minWidth": 800,
+        "minHeight": 540,
+        "decorations": false,
+        "visible": false,
+        "center": true
+      },
+      {
+        "title": "Overtone HUD",
+        "label": "hud",
+        "url": "index.html?hud",
+        "width": 350,
+        "height": 44,
+        "decorations": false,
+        "resizable": false,
+        "transparent": true,
+        "alwaysOnTop": true,
+        "skipTaskbar": true,
+        "visible": false,
+        "shadow": false
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; connect-src ipc: http://ipc.localhost",
+      "capabilities": [
+        {
+          "identifier": "desktop",
+          "windows": ["main", "hud"],
+          "permissions": ["core:default", "core:window:allow-start-dragging"]
+        }
+      ]
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis"],
+    "icon": ["icons/icon.ico"]
+  }
+}

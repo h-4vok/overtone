@@ -1,0 +1,11 @@
+node_modules/
+dist/
+target/
+coverage/
+gen/
+*.profraw
+*.log
+.env
+artifacts/
+playwright-report/
+test-results/

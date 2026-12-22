@@ -1,0 +1,42 @@
+@media (prefers-reduced-motion: no-preference) {
+  .home .menu .wave {
+    animation:
+      unfold 0.4s ease-out,
+      orbit 12s 0.4s ease-in-out infinite alternate;
+  }
+  .home .scene::before,
+  .live .scene::before {
+    content: '';
+    position: absolute;
+    inset: 76% 0 4%;
+    background: repeating-linear-gradient(
+      178deg,
+      transparent 0 6px,
+      #ace8ff7a 7px,
+      transparent 8px
+    );
+    mask-image: linear-gradient(
+      90deg,
+      transparent,
+      black 24%,
+      transparent 37%,
+      black 60%,
+      transparent 80%
+    );
+    animation: ripple 4s ease-in-out infinite alternate;
+  }
+}
+@keyframes orbit {
+  from {
+    transform: perspective(95vw) rotateY(-4deg) rotateX(3deg);
+  }
+  to {
+    transform: perspective(95vw) rotateY(4deg) rotateX(-3deg);
+  }
+}
+@keyframes ripple {
+  to {
+    transform: scaleX(1.12) translateY(3px);
+    opacity: 0.4;
+  }
+}

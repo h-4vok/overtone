@@ -1,0 +1,320 @@
+main.config .scene,
+main.result .scene {
+  height: 100%;
+  mask-image: none;
+}
+main.config .scene {
+  background-size: 100% 100%;
+  opacity: 0.65;
+}
+.settings {
+  position: absolute;
+  inset: 14% 2.7% 5%;
+  display: flex;
+  flex-direction: column;
+}
+.settings h1 {
+  font-size: 4.6rem;
+  line-height: 1;
+  display: flex;
+  align-items: end;
+  padding-left: 4rem;
+  gap: 1.5rem;
+  margin: 0 0 1.25rem 0;
+  transform: skew(-7deg);
+}
+.settings h1::before {
+  content: '';
+  width: 1.9rem;
+  height: 3.9rem;
+  transform: skew(-25deg);
+  background: #ff7600;
+  margin-right: 0.75rem;
+}
+.settings h1::after {
+  content: '';
+  height: 0.25rem;
+  width: 50rem;
+  background: linear-gradient(90deg, var(--line), transparent);
+}
+.panel {
+  background: var(--card);
+  border: 0.22rem solid var(--shine);
+  box-shadow: inset 0 0 3rem var(--shade);
+  clip-path: polygon(3.5% 0, 97% 0, 100% 7%, 100% 94%, 97% 100%, 3% 100%, 0 94%, 0 7%);
+}
+.settings .panel {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  display: grid;
+  grid-template-columns: 28% 1fr;
+  padding: 2.7vh 2rem 12vh;
+}
+.settings nav {
+  display: grid;
+  grid-template-rows: repeat(5, 1fr);
+  gap: 2.6vh;
+  padding: 1.5vh 3rem 1.5vh 0.9rem;
+  border-right: 0.18rem solid var(--accent);
+}
+nav button.plate {
+  font-size: 2.72rem;
+  justify-content: start;
+  padding-left: 2.25rem;
+  gap: 1.65rem;
+}
+nav button.plate::before {
+  transform: skew(-18deg);
+}
+.settings .pane {
+  padding: 0 1rem 0 2.5rem;
+  overflow: auto;
+  scrollbar-width: thin;
+  font-size: 2.52rem;
+}
+.pane > label,
+.pane > div:not(.naming),
+.naming > label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 16.55%;
+  border-bottom: 1px solid var(--line);
+  padding: 0 1rem 0 0.35rem;
+}
+.pane > :last-child,
+.naming > label {
+  border: 0;
+}
+.pane input:not([type='checkbox']),
+.pane select,
+.pane output {
+  height: 5.75vh;
+  padding-inline: 1.3rem;
+  border: 1px solid var(--edge);
+  border-radius: 0.55rem;
+  background: var(--surface);
+}
+.pane > label > :is(input, select),
+.themes,
+.folder {
+  width: 68%;
+}
+.pane :is(.folder, .themes) {
+  display: flex;
+  gap: 0.5rem;
+}
+.folder input {
+  flex: 1;
+}
+.folder .plate {
+  width: 5.8rem;
+  margin-left: 2.5rem;
+}
+.themes .plate {
+  flex: 1;
+  height: 5.85vh;
+}
+.pane .plate::before {
+  transform: skew(-17deg);
+}
+.toggle {
+  height: 5.5vh;
+  min-width: 11rem;
+  padding: 0.24rem 0.42rem;
+  color: white;
+  text-shadow: 0 1px 3px #41425463;
+  background: #90a6c2;
+  border: 1px solid white;
+  border-radius: 3rem;
+  font-size: 2.27rem;
+  justify-content: space-between;
+  padding-right: 1.6rem;
+}
+.toggle::before {
+  content: '';
+  height: 100%;
+  aspect-ratio: 1;
+  background: #fff;
+  border-radius: 50%;
+  box-shadow: 0 1px 3px #0005;
+}
+.toggle[aria-checked='true'] {
+  flex-direction: row-reverse;
+  padding-inline: 2.5rem 0.4rem;
+  background: linear-gradient(#ff6800, #ff4e00, #ff9300);
+}
+.settings .save {
+  position: absolute;
+  right: 3.2rem;
+  bottom: 2.4vh;
+  height: 8.5vh;
+  width: 19rem;
+  font-size: 3.4rem;
+}
+.save svg {
+  display: none;
+}
+.save::after {
+  content: '';
+  position: absolute;
+  right: 111%;
+  width: 40rem;
+  height: 2.5rem;
+  transform: skew(-22deg);
+  background:
+    linear-gradient(90deg, transparent, var(--accent) 90%, transparent 90%) left bottom / 100%
+      0.25rem no-repeat,
+    linear-gradient(90deg, transparent 94%, #ff7900 94%);
+}
+
+.naming > label {
+  min-height: 5.5vh;
+}
+.naming select,
+.naming output {
+  width: 80%;
+}
+.naming output {
+  font-size: 1.63rem;
+  display: flex;
+  align-items: center;
+  overflow: auto;
+  white-space: nowrap;
+  scrollbar-width: thin;
+}
+.naming .field-list {
+  max-height: 18vh;
+  overflow: auto;
+  scrollbar-width: thin;
+  border: 1px solid var(--line);
+  border-radius: 0.6rem;
+  margin: 1.2vh 0;
+}
+.definition {
+  display: grid;
+  grid-template-columns: 5% 34% 24% 22% 6%;
+  gap: 1.4%;
+  padding: 1vh 0.5rem;
+  align-items: center;
+}
+.definition + .definition {
+  border-top: 1px solid var(--line);
+}
+.definition label {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  font:
+    600 1.85rem Barlow,
+    sans-serif;
+  text-transform: none;
+}
+.definition input[type='checkbox'] {
+  accent-color: #ff6500;
+  width: 2.55rem;
+  height: 2.55rem;
+}
+.definition select {
+  width: 100%;
+}
+.definition .options {
+  grid-column: 2 / 5;
+  margin-top: 0.7rem;
+}
+.definition button svg {
+  width: 0.9em;
+}
+.definition button[draggable] {
+  cursor: grab;
+}
+.naming .add {
+  font-size: 2.3rem;
+  padding: 0.2rem 2rem;
+  margin: 0 0 1.2vh 1.2rem;
+}
+.naming > input {
+  width: 100%;
+  display: block;
+}
+.tokens {
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.5rem 0 1rem;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.tokens button {
+  font-size: 1.42rem;
+  padding: 0.24rem 0.7rem;
+}
+.pane p {
+  margin: 1.5rem 0;
+  font-size: 1.7rem;
+}
+.panel.pending,
+.panel.success {
+  position: absolute;
+  inset: 16% 12% 9%;
+  padding: 4vh 5rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  text-align: center;
+  clip-path: polygon(14% 0, 97% 0, 100% 8%, 90% 100%, 3% 100%, 0 93%);
+}
+.panel.success {
+  inset: 23% 12%;
+}
+.result h1 {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+  font:
+    700 italic 4.2rem Barlow,
+    sans-serif;
+  letter-spacing: -0.08rem;
+  text-transform: none;
+}
+.result h1 svg {
+  stroke: white;
+  fill: #00a448;
+}
+.result time {
+  font-size: 3.6rem;
+}
+.result p {
+  max-width: 86%;
+  overflow-wrap: anywhere;
+}
+.result .fields {
+  width: 98%;
+  grid-template-columns: 1fr;
+  margin: 0;
+  gap: 2.3vh;
+  max-height: 21vh;
+}
+.pending .field label {
+  font-size: 2.8rem;
+  width: 26%;
+  text-align: right;
+}
+.pending label em {
+  color: #ff4200;
+}
+.actions {
+  display: flex;
+  justify-content: center;
+  gap: 4rem;
+}
+.actions button {
+  font-size: 3.6rem;
+  min-width: 19rem;
+  height: 9.5vh;
+  padding: 0 2rem;
+}
+.actions button:first-child {
+  min-width: 25rem;
+}

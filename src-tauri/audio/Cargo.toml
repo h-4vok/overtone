@@ -1,0 +1,16 @@
+[package]
+name = "overtone_audio"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+cpal = "0.18.2"
+audio2mp3-core = "0.2.0"
+serde_json = "1"
+fs2 = "0.4"
+
+[dev-dependencies]
+cpal = { version = "0.18.2", features = ["custom"] }
+symphonia = { version = "0.5.5", default-features = false, features = ["mp3"] }
+tempfile = "3"

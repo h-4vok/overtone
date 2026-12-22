@@ -1,0 +1,31 @@
+name: Windows
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy,rustfmt,llvm-tools-preview
+      - uses: taiki-e/install-action@cargo-llvm-cov
+      - run: bun install --frozen-lockfile
+      - run: bunx playwright install chromium
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+      - run: bun run check
+      - if: success() && github.ref == 'refs/heads/main'
+        run: bun run package
+      - if: success() && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@v4
+        with:
+          name: Overtone-Windows-x64
+          path: artifacts/release/*
