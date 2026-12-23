@@ -398,3 +398,24 @@ it('uses distinct opt-in cues and cuts them before local or external capture', a
   await click('Resume');
   expect(start).toHaveBeenCalledTimes(14);
 });
+it('updates both meters independently without rebuilding the waveform or replacing the title', async () => {
+  data.mode = 'recording';
+  await mount();
+  await input('Title', 'Design review');
+  const mic = document.querySelector<HTMLElement>('.wave .ice');
+  const system = document.querySelector<HTMLElement>('.wave .fire');
+  if (!mic || !system) throw Error('Missing waveform');
+  const artwork = mic.innerHTML;
+  const first = mic.style.transform;
+  const second = system.style.transform;
+  data.micLevel = 0.01;
+  await tick();
+  expect(mic.style.transform).not.toBe(first);
+  expect(system.style.transform).toBe(second);
+  data.systemLevel = 0.03;
+  await tick(34);
+  expect(system.style.transform).not.toBe(second);
+  expect(document.querySelector('.wave .ice')).toBe(mic);
+  expect(mic.innerHTML).toBe(artwork);
+  expect(screen.getByLabelText<HTMLInputElement>('Title').value).toBe('Design review');
+});

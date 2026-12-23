@@ -84,6 +84,7 @@ impl Session {
     pub fn status(&self) -> Value {
         let mix = self.mixer.lock().unwrap();
         let [mic, system] = &mix.tracks;
+        let frame = mix.elapsed();
         let disk = if mix.low_space {
             "Low disk space. Less than 64 MiB remaining."
         } else {
@@ -106,10 +107,10 @@ impl Session {
         .collect::<Vec<_>>()
         .join(" ");
         json!({
-            "micLevel": mic.level,
-            "systemLevel": system.level,
+            "micLevel": mic.level(frame),
+            "systemLevel": system.level(frame),
             "warning": warning,
-            "seconds": mix.elapsed() / RATE,
+            "seconds": frame / RATE,
         })
     }
 

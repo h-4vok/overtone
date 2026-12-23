@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { Mic, Monitor } from 'lucide-react';
 import type { State } from './bridge';
 
@@ -20,28 +21,61 @@ export function Wave({
   systemLevel,
   small = false,
 }: Levels & { small?: boolean }) {
+  const scale = (v: number) =>
+    mode === 'idle' ? 1 : mode === 'paused' ? 0.02 : Math.min(1, 0.02 + Math.sqrt(v) * 1.6);
+  return (
+    <div aria-hidden="true" className={'wave ' + mode} key={source}>
+      {!small && (
+        <svg viewBox="0 0 900 230" preserveAspectRatio="none">
+          {[50, 170].map((y) => (
+            <path
+              key={y}
+              stroke="currentColor"
+              opacity=".75"
+              d={`M65 ${y}h770 M132 ${y - 5}v10m9 -10v10m9 -10v10 M370 ${y - 5}v10m9 -10v10 M572 ${y - 5}v10m9 -10v10 M701 ${y - 5}v10m9 -10v10m9 -10v10`}
+            />
+          ))}
+          <path d="M0 117H900" stroke="#dfffff" />
+        </svg>
+      )}
+      {source !== 'system' && (
+        <div className="layer ice" style={{ transform: `scaleY(${scale(micLevel)})` }}>
+          <Bars color="ice" both={source === 'both'} small={small} />
+        </div>
+      )}
+      {source !== 'mic' && (
+        <div className="layer fire" style={{ transform: `scaleY(${scale(systemLevel)})` }}>
+          <Bars color="fire" both={source === 'both'} small={small} />
+        </div>
+      )}
+    </div>
+  );
+}
+
+// Keep the glass artwork static. Only the two composited layers follow audio levels.
+const Bars = memo(function Bars({
+  color,
+  both,
+  small,
+}: {
+  color: 'ice' | 'fire';
+  both: boolean;
+  small: boolean;
+}) {
   const count = small ? 39 : 111;
   const width = 880 / count;
-  const level = (v: number) =>
-    mode === 'idle' ? 1 : mode === 'paused' ? 0 : Math.min(1, Math.sqrt(v) * 1.6);
   return (
-    <svg
-      aria-hidden="true"
-      className={'wave ' + mode}
-      key={source}
-      viewBox="0 0 900 230"
-      preserveAspectRatio="none"
-    >
+    <svg viewBox="0 0 900 230" preserveAspectRatio="none">
       <defs>
         <Glass
-          name="ice"
-          colors={['#fff', '#00ffff', '#009bff', '#002856', '#0064cb', '#00f5ff', '#fff']}
+          name={color}
+          colors={
+            color === 'ice'
+              ? ['#fff', '#00ffff', '#009bff', '#002856', '#0064cb', '#00f5ff', '#fff']
+              : ['#fff', '#ffec67', '#ff8600', '#ff4000', '#ff7400', '#fff590', '#fff']
+          }
         />
-        <Glass
-          name="fire"
-          colors={['#fff', '#ffec67', '#ff8600', '#ff4000', '#ff7400', '#fff590', '#fff']}
-        />
-        <linearGradient id="glint">
+        <linearGradient id={color + '-glint'}>
           <stop stopColor="#fff" />
           <stop offset=".22" stopColor="#fff" stopOpacity=".35" />
           <stop offset=".5" stopColor="#fff" stopOpacity="0" />
@@ -49,22 +83,12 @@ export function Wave({
           <stop offset="1" stopColor="#fff" />
         </linearGradient>
       </defs>
-      {!small &&
-        [50, 170].map((y) => (
-          <path
-            key={y}
-            stroke="currentColor"
-            opacity=".75"
-            d={`M65 ${y}h770 M132 ${y - 5}v10m9 -10v10m9 -10v10 M370 ${y - 5}v10m9 -10v10 M572 ${y - 5}v10m9 -10v10 M701 ${y - 5}v10m9 -10v10m9 -10v10`}
-          />
-        ))}
-      <path d="M0 117H900" stroke="#dfffff" />
       {Array.from({ length: count }, (_, i) => {
         const x = (i + 0.5) * width + 10;
         const p = x / 450 - 1;
         const taper = 1 - Math.abs(p) ** 1.7;
         const peak = (offset: number, spread: number) => Math.exp(-(((p - offset) / spread) ** 2));
-        const both = source === 'both';
+
         const mic = both
           ? 15 +
             83 * peak(0.07, 0.11) +
@@ -77,38 +101,25 @@ export function Wave({
         const system = both
           ? 7 + 22 * peak(0.23, 0.07) + 14 * peak(-0.36, 0.09) + 11 * Math.cos(14 * p) ** 2
           : 10 + 56 * Math.cos(7.5 * p + 1.57) ** 2;
-        const h = 1 + mic * level(micLevel) * taper;
-        const f = 1 + system * level(systemLevel) * taper;
+        const h = 1 + (color === 'ice' ? mic : system) * taper;
         const center =
-          117 +
-          (both
-            ? (20 * Math.sin(17 * p) - 9 * Math.cos(25 * p)) * taper * level(systemLevel)
-            : -f * 0.4);
-        const bar = (color: string, y: number, height: number) => (
-          <g className={color}>
-            <rect
-              width={width * 0.76}
-              height={height}
-              y={y}
-              rx={width * 0.37}
-              fill={`url(#${color})`}
-            />
-            <rect width={width * 0.76} height={height} y={y} rx={width * 0.37} fill="url(#glint)" />
-          </g>
-        );
+          color === 'ice'
+            ? 117
+            : 117 + (both ? (20 * Math.sin(17 * p) - 9 * Math.cos(25 * p)) * taper : -h * 0.4);
+        const rect = { width: width * 0.76, height: 2 * h, y: center - h, rx: width * 0.37 };
         return (
           <g key={i} transform={`translate(${x - width * 0.38} 0)`}>
-            <g className="pulse" style={{ animationDelay: `-${i * 0.129}s` }}>
-              {source !== 'system' && bar('ice', 117 - h, 2 * h)}
-              {source !== 'mic' && bar('fire', center - f, 2 * f)}
-              {both && <rect x={-1} y={center - 1} height={2.2} width={width + 1} fill="#fff5bb" />}
-            </g>
+            <rect {...rect} fill={`url(#${color})`} />
+            <rect {...rect} fill={`url(#${color}-glint)`} />
+            {color === 'fire' && both && (
+              <rect x={-1} y={center - 1} height={2.2} width={width + 1} fill="#fff5bb" />
+            )}
           </g>
         );
       })}
     </svg>
   );
-}
+});
 
 export function Meters({ source, mode, micLevel, systemLevel }: Levels) {
   return (
@@ -128,7 +139,7 @@ export function Meters({ source, mode, micLevel, systemLevel }: Levels) {
               {name}
               <div role="meter" aria-label={name} aria-valuenow={Math.round(level)}>
                 <div>
-                  <div style={{ width: `${level}%` }} />
+                  <div style={{ transform: `scaleX(${level / 100})` }} />
                 </div>
               </div>
             </div>

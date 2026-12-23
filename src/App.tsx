@@ -271,13 +271,15 @@ export default function App() {
   useEffect(() => {
     window.addEventListener('overtone-before-capture', cues.beforeCapture);
     void run('status');
-    const timer = setInterval(() => {
+    const poll = () => {
       if (!document.hidden) void run('status');
-    }, 100);
+      timer = setTimeout(poll, previous.current?.mode === 'recording' ? 33 : 100);
+    };
+    let timer = setTimeout(poll, 100);
     return () => {
       window.removeEventListener('overtone-before-capture', cues.beforeCapture);
       cues.silence();
-      clearInterval(timer);
+      clearTimeout(timer);
     };
   }, [cues, run]);
   useEffect(() => {

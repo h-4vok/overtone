@@ -99,7 +99,8 @@ main.live .scene {
 }
 .meters [role='meter'] > div > div {
   height: 1rem;
-  transition: width 0.15s;
+  transform-origin: left;
+  transition: transform 40ms linear;
   background: linear-gradient(#02c2ff, #5cffff);
   box-shadow: 0 0 0.85rem #29edff;
 }

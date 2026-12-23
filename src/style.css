@@ -350,29 +350,40 @@ section {
   padding-top: 7.2vh;
 }
 .wave {
+  position: relative;
   display: block;
   width: 81%;
   height: 34vh;
   color: var(--shine);
   overflow: visible;
   animation: unfold 0.4s ease-out;
+}
+.wave svg,
+.wave .layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.wave .layer {
+  transform-origin: 50% 50.87%;
+  transition: transform 40ms linear;
+  will-change: transform;
+}
+.fire svg {
+  filter: drop-shadow(0 0 5px #ff7900);
+}
+.ice svg {
   filter: drop-shadow(0 0 0.6rem #00cfff);
-}
-.fire {
-  filter: drop-shadow(0 0 4px #ff5700) drop-shadow(0 0 9px #ff9500);
-}
-.ice {
   stroke: #d3ffff;
   stroke-width: 0.9;
 }
-.wave rect {
-  transition:
-    y 0.13s linear,
-    height 0.13s linear;
-}
-.idle .pulse {
-  transform-origin: 50% 50%;
+.idle .layer {
   animation: beat 2.5s ease-in-out infinite alternate;
+}
+.idle .fire {
+  animation-delay: -1.3s;
 }
 .sources {
   margin-top: 6vh;

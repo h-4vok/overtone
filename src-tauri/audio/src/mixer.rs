@@ -19,8 +19,17 @@ pub fn frames(time: Duration) -> usize {
 #[derive(Default)]
 pub struct Track {
     queue: VecDeque<f32>,
-    pub level: f32,
+    peak: f32,
+    peak_at: usize,
     pub warning: String,
+}
+
+impl Track {
+    // Meter time follows incoming samples, independently of the encoder's lookahead.
+    pub fn level(&self, frame: usize) -> f32 {
+        let age = frame.saturating_sub(self.peak_at) as f32 / RATE as f32;
+        self.peak * (-9.0 * age).exp()
+    }
 }
 
 pub struct Mixer {
@@ -62,7 +71,7 @@ impl Mixer {
             self.previous = self.elapsed();
             self.running = None;
             for track in &mut self.tracks {
-                track.level = 0.0;
+                track.peak = 0.0;
                 track.queue.truncate(self.previous - self.written);
             }
         } else if !self.stopped {
@@ -92,7 +101,8 @@ impl Mixer {
             self.warning = "Late audio packet dropped".into();
             return;
         }
-        let queue = &mut self.tracks[id].queue;
+        let track = &mut self.tracks[id];
+        let queue = &mut track.queue;
         let offset = position - self.written;
         // Consecutive WASAPI buffers carry contiguous samples even when callbacks
         // arrive in bursts. Follow sample count inside half the 100 ms lookahead.
@@ -111,16 +121,24 @@ impl Mixer {
             let frame = &data[i * channels..(i + 1) * channels];
             frame.iter().map(|s| s.to_sample::<f32>()).sum::<f32>() / channels as f32
         };
+        let mut peak = 0.0_f32;
         for i in skip..count {
             let pos = i * rate as usize;
             let left = pos / RATE;
             let a = mono(left);
             let fraction = pos % RATE;
-            queue.push_back(if fraction == 0 || left + 1 == data.len() / channels {
+            let value = if fraction == 0 || left + 1 == data.len() / channels {
                 a
             } else {
                 a + (mono(left + 1) - a) * (fraction as f32 / RATE as f32)
-            });
+            };
+            peak = peak.max(value.abs());
+            queue.push_back(value);
+        }
+        let end = self.written + queue.len();
+        if peak >= track.level(end) {
+            track.peak = peak.min(1.0);
+            track.peak_at = end;
         }
     }
 
@@ -134,23 +152,18 @@ impl Mixer {
         } else {
             pending.min(BLOCK)
         };
-        let mut peaks = [0.0_f32; 2];
+        let mut silent = true;
         for sample in &mut pcm[..n] {
             let mut mix = 0.0;
-            for (track, peak) in self.tracks.iter_mut().zip(&mut peaks) {
+            for track in &mut self.tracks {
                 let value = track.queue.pop_front().unwrap_or_default();
-                *peak = peak.max(value.abs());
+                silent &= value.abs() < 0.0001;
                 mix += value;
             }
             *sample = (mix * self.gain * i16::MAX as f32) as i16;
         }
-        if self.running.is_some() {
-            for (track, peak) in self.tracks.iter_mut().zip(peaks) {
-                track.level = (track.level * 0.87).max(peak).min(1.0);
-            }
-        }
         self.written += n;
-        if peaks.iter().all(|&peak| peak < 0.0001) {
+        if silent {
             self.silent_frames += n;
         } else {
             self.silent_frames = 0;
@@ -193,12 +206,34 @@ mod tests {
         assert!(pcm.iter().all(|v| *v == 0));
         assert_eq!(mix.render(&mut pcm), BLOCK);
         assert!((pcm[480] - 20479).abs() < 2);
-        assert_eq!(mix.tracks[0].level, 0.5);
-        assert_eq!(mix.tracks[1].level, 0.75);
+        assert_eq!(mix.tracks[0].level(mix.written), 0.5);
+        assert_eq!(mix.tracks[1].level(mix.written), 0.75);
         mix.pause(true);
-        assert_eq!(mix.tracks[0].level, 0.);
+        assert_eq!(mix.tracks[0].level(mix.written), 0.);
         while mix.render(&mut pcm) > 0 {}
         assert_eq!(mix.written, mix.elapsed());
+    }
+
+    #[test]
+    fn meters_respond_before_encoding_and_decay_when_callbacks_stop() {
+        let mut mix = Mixer::new(true);
+        let start = Instant::now();
+        mix.running = Some(start);
+        mix.input(0, &[0.25_f32; BLOCK], 1, 48000, start);
+        assert_eq!(mix.written, 0);
+        assert_eq!(mix.tracks[0].level(BLOCK), 0.25);
+        assert_eq!(mix.tracks[1].level(BLOCK), 0.0);
+        mix.input(
+            0,
+            &[0.01_f32; BLOCK],
+            1,
+            48000,
+            start + Duration::from_millis(20),
+        );
+        assert!(mix.tracks[0].level(BLOCK * 2) > 0.15);
+        assert!(mix.tracks[0].level(RATE) < 0.001);
+        mix.pause(true);
+        assert_eq!(mix.tracks[0].level(BLOCK), 0.0);
     }
 
     #[test]

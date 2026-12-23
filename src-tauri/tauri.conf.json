@@ -1,6 +1,6 @@
 {
   "productName": "Overtone",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "identifier": "io.github.h-4vok.overtone",
   "mainBinaryName": "overtone-desktop",
   "build": {
