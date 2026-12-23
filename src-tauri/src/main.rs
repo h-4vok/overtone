@@ -42,7 +42,7 @@ fn hud(app: &AppHandle, c: &Value) {
 }
 fn shortcut_event(app: &AppHandle, action: &str, state: ShortcutState) {
     if state == ShortcutState::Pressed {
-        quick(app, action)
+        queue(app, action)
     }
 }
 fn shortcuts(app: &AppHandle, c: &Value) -> Result<(), String> {
@@ -77,6 +77,15 @@ fn apply(app: &AppHandle, c: &Value) -> Result<(), String> {
         .map_err(|e| e.to_string())
     }
 }
+// Native events also arrive on the UI thread. Only enqueue actionable events.
+fn queue(app: &AppHandle, action: &str) {
+    let app = app.clone();
+    let action = action.to_owned();
+    let _task = tauri::async_runtime::spawn_blocking(move || quick(&app, &action));
+    // The fixture invokes callbacks from its worker and checks the result immediately.
+    #[cfg(test)]
+    tauri::async_runtime::block_on(_task).unwrap();
+}
 fn quick(app: &AppHandle, name: &str) {
     if name == "open" {
         show(app);
@@ -98,7 +107,9 @@ fn quick(app: &AppHandle, name: &str) {
         show(app)
     }
 }
-#[tauri::command]
+// WebView polling must never block the UI thread on a lock held by a
+// command that is waiting for a Windows UI operation.
+#[tauri::command(async)]
 fn dispatch(app: AppHandle, request: Value) -> Result<Value, String> {
     let action = text(&request["action"]);
     if action == "devices" {
@@ -191,7 +202,7 @@ fn dispatch(app: AppHandle, request: Value) -> Result<Value, String> {
         };
         if let Some(t) = app.tray_by_id("recorder") {
             let _ = t.set_icon(tauri::image::Image::from_bytes(icon).ok());
-            let _ = t.set_tooltip(Some(format!("Overtone Â· {}", text(&state["mode"]))));
+            let _ = t.set_tooltip(Some(format!("Overtone · {}", text(&state["mode"]))));
         }
         if (action == "start" || action == "stop") && request["remote"] != true {
             show(&app)
@@ -272,7 +283,7 @@ fn tray_event(tray: &tauri::tray::TrayIcon, event: TrayIconEvent) {
         ..
     } = event
     {
-        quick(tray.app_handle(), "toggle")
+        queue(tray.app_handle(), "toggle")
     }
 }
 fn main() -> std::io::Result<()> {
@@ -307,7 +318,7 @@ fn boot(dir: PathBuf) -> tauri::App {
         .expect("Overtone desktop could not start")
 }
 fn menu_event(app: &AppHandle, event: tauri::menu::MenuEvent) {
-    quick(app, event.id.as_ref())
+    queue(app, event.id.as_ref())
 }
 
 fn restore_hud(w: &tauri::WebviewWindow, pos: &std::path::Path) -> tauri::Result<()> {

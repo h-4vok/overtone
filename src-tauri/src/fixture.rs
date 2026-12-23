@@ -152,6 +152,16 @@ fn desktop_tray_and_authenticated_ipc() {
     assert_ne!(production, path);
     assert!(path.ends_with("Overtone"));
     fs::create_dir(&path).unwrap();
+    // run_return blocks even when the worker stops responding.
+    let (finished, watchdog) = mpsc::channel();
+    std::thread::spawn(move || {
+        if watchdog.recv_timeout(std::time::Duration::from_secs(60))
+            == Err(mpsc::RecvTimeoutError::Timeout)
+        {
+            eprintln!("Desktop test did not exit in 60 seconds");
+            std::process::exit(1);
+        }
+    });
     let app = boot(path.clone());
     let (tx, rx) = mpsc::channel();
     app.run_return(move |a, event| {
@@ -276,5 +286,6 @@ fn desktop_tray_and_authenticated_ipc() {
             quick(&a, "quit");
         });
     });
+    finished.send(()).unwrap();
     assert!(rx.recv_timeout(std::time::Duration::from_secs(5)).unwrap());
 }
