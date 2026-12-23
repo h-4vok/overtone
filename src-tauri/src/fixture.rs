@@ -262,6 +262,8 @@ fn desktop_tray_and_authenticated_ipc() {
                         call(json!({"action":"hud"}));
                         assert_eq!(call(json!({"action":"status"}))["mode"], "recording");
                         call(json!({"action":"show"}));
+                        assert!(window(&a, "main").is_visible().unwrap());
+                        assert!(!window(&a, "hud").is_visible().unwrap());
                     }
                     poll.join().unwrap();
                 });

@@ -29,6 +29,7 @@ fn show(app: &AppHandle) {
     let main = window(app, "main");
     let _ = main.unminimize();
     let _ = main.show();
+    let _ = main.set_focus();
 }
 fn hud(app: &AppHandle, c: &Value) {
     let w = window(app, "hud");

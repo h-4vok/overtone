@@ -83,6 +83,9 @@ test.beforeEach(async ({ page }) => {
               data.path = settings.folder + '\\' + sample;
               data.bytes = 42760000;
               break;
+            case 'show':
+              document.title = 'Restored';
+              break;
             case 'hide':
               break;
             default:
@@ -153,10 +156,13 @@ test('HUD opens compact, expands and pauses', async ({ page }) => {
   await page.goto('/?hud');
   await expect(page.locator('time')).toHaveText('00:43:27');
   await capture(page, 'compact');
+  await page.getByRole('button', { name: 'Restore' }).click();
+  await expect(page).toHaveTitle('Restored');
   await page.getByLabel('Expand').click();
   await page.setViewportSize({ width: 440, height: 140 });
   await expect(page.getByRole('meter')).toHaveCount(2);
   await capture(page, 'expanded');
+  await page.getByRole('button', { name: 'Restore' }).click();
   await page.getByLabel('Pause').click();
   await expect(page.getByLabel('Resume')).toBeVisible();
 });

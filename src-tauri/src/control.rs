@@ -142,7 +142,7 @@ fn handle(message: Value, send: &dyn Fn(Value) -> Result<Value, String>) -> Opti
                 "2025-06-18"
             };
             Ok(
-                json!({"protocolVersion":version,"capabilities":{"tools":{}},"serverInfo":{"name":"overtone","version":"0.1.0"}}),
+                json!({"protocolVersion":version,"capabilities":{"tools":{}},"serverInfo":{"name":"overtone","version":env!("CARGO_PKG_VERSION")}}),
             )
         }
         "ping" => Ok(json!({})),

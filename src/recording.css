@@ -183,11 +183,8 @@ main.floating {
 }
 .hud.compact {
   display: grid;
-  grid-template-columns: 8% 19% 21% 20% 22% 10%;
+  grid-template-columns: 8% 22% 21% 17% 22% 10%;
   justify-items: center;
-}
-.hud.compact .logo {
-  font-size: 3.55vw;
 }
 .hud.compact time {
   font-size: 4vw;
@@ -213,12 +210,19 @@ main.floating {
   display: grid;
   place-items: center;
 }
-.hud .logo {
-  font-size: 0.77em;
-  margin-right: 0.48em;
+.hud button.plate.restore {
+  width: 19vw;
+  height: 6.2vw;
+  gap: 0.3em;
+  font-size: 3.6vw;
 }
-.hud .logo::after {
-  inset: auto 10% -0.15em 27%;
+.hud button.plate.restore::before {
+  border-color: #ffab42;
+}
+.hud button.plate.restore svg {
+  width: 1em;
+  height: 1em;
+  color: #ffab42;
 }
 .hud time {
   display: flex;

@@ -94,8 +94,10 @@ impl Mixer {
         }
         let queue = &mut self.tracks[id].queue;
         let offset = position - self.written;
-        // Absorb scheduling jitter, periodically realign devices with differing clocks.
-        let offset = if !queue.is_empty() && queue.len().abs_diff(offset) < RATE / 500 {
+        // Consecutive WASAPI buffers carry contiguous samples even when callbacks
+        // arrive in bursts. Follow sample count inside half the 100 ms lookahead.
+        // A larger discontinuity (e.g. idle loopback) needs wall-clock alignment.
+        let offset = if !queue.is_empty() && queue.len().abs_diff(offset) < LOOKAHEAD / 2 {
             queue.len()
         } else {
             offset
@@ -218,6 +220,27 @@ mod tests {
         assert_eq!(pcm[200], 8191);
         assert_eq!(pcm[0], 8191);
         assert!(mix.tracks[0].queue.is_empty());
+    }
+
+    #[test]
+    fn idle_loopback_keeps_real_silence_between_bursts() {
+        let mut mix = Mixer::new(false);
+        let start = Instant::now() - Duration::from_millis(400);
+        mix.running = Some(start);
+        mix.input(1, &[0.5_f32; BLOCK], 1, 48000, start);
+        mix.input(
+            1,
+            &[0.5_f32; BLOCK],
+            1,
+            48000,
+            start + Duration::from_millis(100),
+        );
+        let mut pcm = [0; BLOCK];
+        for block in 0..6 {
+            assert_eq!(mix.render(&mut pcm), BLOCK);
+            let expected = if block == 0 || block == 5 { 16383 } else { 0 };
+            assert!(pcm.iter().all(|&v| v == expected));
+        }
     }
 
     #[test]

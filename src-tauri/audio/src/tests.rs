@@ -230,3 +230,46 @@ fn four_hour_mp3() {
     assert!(bytes.abs_diff(14_400 * 16_000) < 1024);
     assert!(latency < Duration::from_secs(1));
 }
+#[test]
+fn microphone_jitter_does_not_punch_periodic_holes_in_mp3() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("mic.part");
+    let mixer = Arc::new(Mutex::new(Mixer::new(false)));
+    let session = Session::run(
+        mixer.clone(),
+        vec![],
+        File::create_new(&path).unwrap(),
+        path.clone(),
+        Bitrate::Kbps128,
+    )
+    .unwrap();
+    let start = Instant::now();
+    // Consecutive 10 ms packets with alternating 5 ms callback delays.
+    // The audio itself is continuous, including across packet boundaries.
+    let wave = (0..RATE / 100)
+        .map(|i| 0.03 * (TAU * 500. * i as f32 / RATE as f32).sin())
+        .collect::<Vec<_>>();
+    for i in 0..80 {
+        let captured = start + Duration::from_millis(i * 10 + i % 2 * 5);
+        mixer
+            .lock()
+            .unwrap()
+            .input(MIC, &wave, 1, RATE as u32, captured);
+    }
+    thread::sleep(Duration::from_millis(600));
+    session.stop().unwrap();
+    let audio = decode(&path, 128);
+    let middle = &audio[RATE / 10..RATE / 2];
+    let levels = middle
+        .as_chunks::<192>()
+        .0
+        .iter()
+        .map(|chunk| amplitude(chunk, 500.))
+        .collect::<Vec<_>>();
+    let min = levels.iter().copied().fold(f32::INFINITY, f32::min);
+    let max = levels.iter().copied().fold(0., f32::max);
+    assert!(
+        min > 0.8 * max && max > 0.005,
+        "4 ms tone amplitudes {min} to {max}"
+    );
+}

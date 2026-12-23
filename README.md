@@ -10,7 +10,7 @@ Install the x64 setup program or extract the portable ZIP. Keep both executables
 
 1. In **Settings → General**, choose the output folder and default source. In **Audio**, leave each endpoint on System default or choose a specific microphone and playback device.
 2. Choose **Microphone**, **System** or **Both**. Start with the orange button, a left click on the tray icon, or Ctrl+Alt+R. The tray menu also lets you switch sources and exit. The other shortcuts start unassigned.
-3. Enter a title and optional participants before or during capture. Minimizing an active session shows the draggable HUD. Expand it to check both meters. The HUD requests capture exclusion from Windows by default. Verify with your screen-sharing application.
+3. Enter a title and optional participants before or during capture. Minimizing an active session shows the draggable HUD. Expand it to check both meters. Select **Restore** in either HUD layout to return to the main window. The HUD requests capture exclusion from Windows by default. Verify with your screen-sharing application.
 4. Stop to finalize the MP3. If a required value is missing, the audio stays safe under a provisional name. Choose **Later** to start the next meeting and finish naming the previous one separately.
 
 The recorder mixes to 48 kHz mono at 128 kbps by default. Its worker writes incremental MP3 data to a unique `.part` file. Stop drains the encoder and closes the file. A second pass over the meeting is unnecessary. If the application terminates unexpectedly, restart it to recover the nonempty partial file. Check recovered recordings before use. Recovery cannot restore unflushed samples.

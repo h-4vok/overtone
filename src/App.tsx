@@ -10,7 +10,7 @@ import {
   Mic,
   Minus,
   Monitor,
-  MoveDiagonal2,
+  ChevronUp,
   Pause,
   Play,
   Settings,
@@ -89,8 +89,8 @@ function Recorder({ data, run }: { data: State; run: Run }) {
         <div className="grip" data-tauri-drag-region>
           <GripVertical />
         </div>
-        <button aria-label="Show Overtone" onClick={() => run('show')}>
-          <Logo />
+        <button className="plate restore" title="Restore main window" onClick={() => run('show')}>
+          <Maximize aria-hidden="true" /> Restore
         </button>
         {expanded && <b>{fields.title || 'Untitled'}</b>}
         {timer}
@@ -99,10 +99,11 @@ function Recorder({ data, run }: { data: State; run: Run }) {
         {controls}
         <button
           className="plate expand"
+          title={expanded ? 'Collapse HUD' : 'Expand HUD'}
           aria-label={expanded ? 'Collapse' : 'Expand'}
           onClick={() => run('expand')}
         >
-          {expanded ? <ChevronDown /> : <MoveDiagonal2 />}
+          {expanded ? <ChevronDown /> : <ChevronUp />}
         </button>
       </section>
     );

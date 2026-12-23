@@ -261,10 +261,11 @@ it('shows both HUD layouts, source-specific meters, pause and restore', async ()
   await mount();
   await click('Expand');
   expect(screen.getAllByRole('meter')).toHaveLength(1);
+  await click('Restore');
   await click('Pause');
   await click('Collapse');
-  await click('Show Overtone');
-  expect(sent).toContain('show');
+  await click('Restore');
+  expect(sent.filter((action) => action === 'show')).toHaveLength(2);
 });
 
 it('saves tray, sound, device, HUD and shortcut choices', async () => {
