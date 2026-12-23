@@ -232,24 +232,39 @@ fn desktop_tray_and_authenticated_ipc() {
                 );
                 assert_eq!(call(json!({"action":"status"}))["mode"], "idle");
                 let tray = a.tray_by_id("recorder").unwrap();
-                let click = tauri::tray::TrayIconEvent::Click {
+                let click = |button| tauri::tray::TrayIconEvent::Click {
                     id: tray.id().clone(),
                     position: tauri::PhysicalPosition::new(0., 0.),
                     rect: tauri::Rect {
                         position: tauri::PhysicalPosition::new(0, 0).into(),
                         size: tauri::PhysicalSize::new(20, 20).into(),
                     },
-                    button: tauri::tray::MouseButton::Left,
+                    button,
                     button_state: tauri::tray::MouseButtonState::Up,
                 };
-                let mut other = click.clone();
-                if let tauri::tray::TrayIconEvent::Click { button, .. } = &mut other {
-                    *button = tauri::tray::MouseButton::Right;
-                }
-                crate::tray_event(&tray, other);
+                crate::tray_event(&tray, click(tauri::tray::MouseButton::Right));
                 assert_eq!(call(json!({"action":"status"}))["mode"], "idle");
-                crate::tray_event(&tray, click);
+                crate::tray_event(&tray, click(tauri::tray::MouseButton::Left));
                 assert_eq!(call(json!({"action":"status"}))["mode"], "recording");
+                // Race WebView status polling with authenticated IPC and HUD transitions.
+                std::thread::scope(|scope| {
+                    let poll = scope.spawn(|| {
+                        for _ in 0..20 {
+                            let response = send(&info["token"], "status");
+                            let reply: Value = serde_json::from_str(&response).unwrap();
+                            let status = &reply["result"];
+                            assert_eq!(status["mode"], "recording");
+                            assert!(status.get("settings").is_none());
+                            assert!(status.get("suggestions").is_none());
+                        }
+                    });
+                    for _ in 0..3 {
+                        call(json!({"action":"hud"}));
+                        assert_eq!(call(json!({"action":"status"}))["mode"], "recording");
+                        call(json!({"action":"show"}));
+                    }
+                    poll.join().unwrap();
+                });
                 call(json!({"action":"update","fields":{"title":"Tray"}}));
                 assert!(send(&info["token"], "stop").contains("Tray.mp3"));
                 quick(&a, "system");

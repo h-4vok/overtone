@@ -212,14 +212,10 @@ mod tests {
             (MIC, host.default_input_device()),
             (SYSTEM, host.default_output_device()),
         ] {
-            if let Some(device) = &default {
-                let config = native_config(id, device).unwrap();
-                assert!(config.channels() > 0 && config.sample_rate() > 0);
-            }
-            assert_eq!(
-                select(id, "").map(|d| d.id().unwrap()),
-                default.map(|d| d.id().unwrap())
-            );
+            let device = default.expect("The synthetic host must provide both defaults");
+            let config = native_config(id, &device).unwrap();
+            assert!(config.channels() > 0 && config.sample_rate() > 0);
+            assert_eq!(select(id, "").unwrap().id().unwrap(), device.id().unwrap());
         }
     }
 
