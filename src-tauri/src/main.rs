@@ -202,7 +202,7 @@ fn dispatch(app: AppHandle, request: Value) -> Result<Value, String> {
         };
         if let Some(t) = app.tray_by_id("recorder") {
             let _ = t.set_icon(tauri::image::Image::from_bytes(icon).ok());
-            let _ = t.set_tooltip(Some(format!("Overtone · {}", text(&state["mode"]))));
+            let _ = t.set_tooltip(Some(format!("Overtone Â· {}", text(&state["mode"]))));
         }
         if (action == "start" || action == "stop") && request["remote"] != true {
             show(&app)
